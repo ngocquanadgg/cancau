@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh Toán - Đức Nghĩa Fishing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .checkout-container { display: flex; gap: 30px; margin-top: 20px; flex-wrap: wrap; }
+        .checkout-form { flex: 2; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); min-width: 300px;}
+        .checkout-summary { flex: 1; background: #f9f9f9; padding: 30px; border-radius: 8px; border: 2px solid #0056b3; min-width: 300px; height: fit-content; }
+        .checkout-summary h3 { border-bottom: 2px solid #ddd; padding-bottom: 10px; margin-bottom: 20px; }
+        .order-total { font-size: 20px; font-weight: bold; color: #d9534f; margin-top: 20px; border-top: 2px solid #ddd; padding-top: 15px; }
+        .btn-confirm { background-color: #d9534f; color: white; width: 100%; padding: 15px; border: none; font-size: 18px; font-weight: bold; border-radius: 5px; cursor: pointer; margin-top: 20px; text-transform: uppercase; }
+        .btn-confirm:hover { background-color: #c9302c; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="logo">DUC NGHIA <span>FISHING</span></a>
+    </header>
+
+    <div class="container">
+        <h2 class="section-title">Thông Tin Đặt Hàng</h2>
+        
+        <div class="checkout-container">
+            <div class="checkout-form">
+                <form onsubmit="hoanTatDatHang(event)">
+                    <div class="form-group"><label>Họ và Tên người nhận</label><input type="text" id="cus-name" required placeholder="Nhập họ tên đầy đủ"></div>
+                    <div class="form-group"><label>Số điện thoại</label><input type="tel" id="cus-phone" required placeholder="Ví dụ: 039 234 4453"></div>
+                    <div class="form-group"><label>Địa chỉ nhận hàng</label><input type="text" id="cus-address" required placeholder="Ghi rõ thôn/xóm, phường/xã"></div>
+                    <div class="form-group"><label>Ghi chú cho shop</label><input type="text" id="cus-note" placeholder="Ví dụ: Giao hàng vào buổi chiều..."></div>
+                    
+                    <h4 style="margin: 20px 0 10px 0; color: #0056b3;">Phương thức thanh toán</h4>
+                    <div class="checkbox-group"><input type="radio" name="payment" id="cod" checked><label for="cod" style="font-weight: bold;">Thanh toán khi nhận hàng (COD)</label></div>
+                    <div class="checkbox-group"><input type="radio" name="payment" id="bank"><label for="bank" style="font-weight: bold;">Chuyển khoản Ngân hàng</label></div>
+
+                    <button type="submit" class="btn-confirm" id="btn-dat-hang">XÁC NHẬN ĐẶT HÀNG</button>
+                </form>
+            </div>
+
+            <div class="checkout-summary">
+                <h3>Tóm Tắt Đơn Hàng</h3>
+                <div id="summary-content">Đang tải...</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-col" style="text-align: center; width: 100%;">
+            <p>Đức Nghĩa Fishing - Chợ Nâm N'Đir, Krông Nô, Đắk Nông</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        function renderSummary() {
+            let cart = JSON.parse(localStorage.getItem('ducnghia_cart')) || [];
+            let container = document.getElementById('summary-content');
+            
+            if(cart.length === 0) {
+                window.location.href = "index.html"; 
+                return;
+            }
+
+            let html = '';
+            let total = 0;
+            cart.forEach(item => {
+                total += item.price * item.quantity;
+                html += `<div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px;">
+                            <span>${item.quantity}x ${item.name}</span>
+                            <strong>${(item.price * item.quantity).toLocaleString()}đ</strong>
+                         </div>`;
+            });
+            html += `<div class="order-total">TỔNG CỘNG: ${total.toLocaleString()}đ</div>`;
+            container.innerHTML = html;
+        }
+
+        async function hoanTatDatHang(event) {
+            event.preventDefault(); 
+            
+            document.getElementById('btn-dat-hang').innerText = "ĐANG XỬ LÝ...";
+            document.getElementById('btn-dat-hang').style.backgroundColor = "#666";
+            
+            const name = document.getElementById('cus-name').value;
+            const phone = document.getElementById('cus-phone').value;
+            const address = document.getElementById('cus-address').value;
+            const note = document.getElementById('cus-note').value;
+            const isCOD = document.getElementById('cod').checked;
+            
+            let cart = JSON.parse(localStorage.getItem('ducnghia_cart')) || [];
+            let total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Lấy tên tài khoản khách hàng để kẹp vào đơn
+            const username = localStorage.getItem('ducnghia_user') || "Khách Vãng Lai";
+
+            const donHangMoi = {
+                username: username, 
+                khachHang: { name, phone, address, note },
+                sanPham: cart,
+                tongTien: total,
+                phuongThuc: isCOD ? "Thu hộ (COD)" : "Chuyển khoản"
+            };
+
+            try {
+                // Gửi lên Máy chủ
+                const response = await fetch('http://localhost:5000/api/dat-hang', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(donHangMoi)
+                });
+                
+                const data = await response.json();
+
+                if(response.ok) {
+                    // Bắn email báo cáo cho ông chủ
+                    const emailOngChu = "nhap-gmail-cua-ban-vao-day@gmail.com"; 
+                    const noiDungEmail = {
+                        "Mã Đơn": data.maDon,
+                        "Khách Hàng": name,
+                        "Số Điện Thoại": phone,
+                        "Địa Chỉ": address,
+                        "Tài Khoản Mua": username,
+                        "Tổng Tiền": total.toLocaleString() + "đ"
+                    };
+
+                    fetch(`https://formsubmit.co/ajax/${emailOngChu}`, {
+                        method: "POST",
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify(noiDungEmail)
+                    });
+
+                    localStorage.removeItem('ducnghia_cart'); 
+                    alert("🎉 ĐẶT HÀNG THÀNH CÔNG!\nCảm ơn bạn đã tin tưởng. Shop sẽ gọi " + phone + " để xác nhận đơn hàng sớm nhất.");
+                    window.location.href = "index.html"; 
+                }
+            } catch (error) {
+                alert("Lỗi kết nối đến máy chủ! Vui lòng thử lại sau.");
+                document.getElementById('btn-dat-hang').innerText = "XÁC NHẬN ĐẶT HÀNG";
+                document.getElementById('btn-dat-hang').style.backgroundColor = "#d9534f";
+            }
+        }
+
+        window.onload = renderSummary;
+    </script>
+</body>
+</html>

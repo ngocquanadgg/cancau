@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đức Nghĩa Fishing - Chuyên Đồ Câu</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .modal-overlay { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
+        .modal-box { background-color: #fff; padding: 30px; border-radius: 8px; width: 350px; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .close-btn { position: absolute; right: 15px; top: 10px; font-size: 24px; cursor: pointer; color: #777; }
+        .close-btn:hover { color: #d9534f; }
+        .modal-title { margin-bottom: 20px; color: #0056b3; text-align: center; text-transform: uppercase; font-size: 20px;}
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 13px; color: #333;}
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-size: 14px; }
+        .submit-btn { width: 100%; padding: 12px; background-color: #d9534f; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 16px; text-transform: uppercase; margin-top: 10px;}
+        .submit-btn:hover { background-color: #c9302c; }
+        .modal-footer { margin-top: 15px; font-size: 13px; text-align: center; color: #555;}
+        .modal-footer a { color: #0056b3; font-weight: bold; cursor: pointer; text-decoration: none;}
+        .checkbox-group { display: flex; align-items: center; gap: 5px; font-size: 13px; margin-bottom: 15px;}
+        
+        #auth-section { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        #auth-section a { cursor: pointer; }
+
+        /* Css cho link sản phẩm */
+        .product-card a { text-decoration: none; color: inherit; display: block; }
+        .product-card h3 a:hover { color: #0056b3; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="logo">ĐỨC NGHĨA <span>FISHING</span></a>
+        
+        <div class="header-center">
+            <div class="search-bar">
+                <input type="text" placeholder="Tìm kiếm cần câu, máy câu, mồi giả...">
+                <button>Tìm kiếm</button>
+            </div>
+            
+            <div class="auth-links" id="auth-section">
+                <i class="fa-regular fa-user"></i>
+                <a onclick="openModal('login-form')">Đăng nhập</a> / <a onclick="openModal('register-form')">Đăng ký</a>
+            </div>
+        </div>
+        
+        <div class="header-right">
+            <div class="social-icons">
+                <a href="https://www.facebook.com/ducnghiafishing" target="_blank" class="fb" title="Facebook Đức Nghĩa"><i class="fa-brands fa-facebook"></i></a>
+                <a href="https://www.tiktok.com/@ducnghiafishing" target="_blank" class="tk" title="TikTok Đức Nghĩa"><i class="fa-brands fa-tiktok"></i></a>
+                <a href="https://www.youtube.com/@ducnghiafishing" target="_blank" class="yt" title="YouTube Đức Nghĩa"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+            <div class="cart-contact">
+                <a href="gio-hang.html" class="cart-btn" title="Xem giỏ hàng của bạn">
+                    <span class="cart-text">GIỎ HÀNG</span>
+                    <i class="fa-solid fa-cart-shopping cart-icon"></i>
+                    <span class="cart-count">0</span>
+                </a>
+                <div class="hotline">Hotline: <a href="tel:0392344453"><span>039 234 4453</span></a></div>
+            </div>
+        </div>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="index.html" title="Trang chủ" style="color: #ffeb3b;">Trang chủ</a></li>
+            <li><a href="danh-muc/can-cau.html" title="Chuyên mục Cần câu">Cần câu</a></li>
+            <li><a href="danh-muc/luoi-cau.html" title="Chuyên mục Lưỡi câu">Lưỡi câu</a></li>
+            <li><a href="danh-muc/moi-cau.html" title="Chuyên mục Mồi câu">Mồi câu</a></li>
+            <li><a href="danh-muc/day-cau.html" title="Chuyên mục Dây câu">Dây câu</a></li>
+            <li><a href="danh-muc/phu-kien.html" title="Chuyên mục Phụ kiện">Phụ kiện</a></li>
+        </ul>
+    </nav>
+
+    <!-- Khu vực Banner chính giữa trang -->
+    <div class="hero-banner">
+        <img src="hinhanh/banner-trang-chu-khuyen-mai.jpg" alt="Chương trình khuyến mãi giảm giá 20%">
+    </div>
+
+    <!-- KHU VỰC SẢN PHẨM TĨNH 100% (KHÔNG CÓ ROBOT) -->
+    <div class="container">
+        <h2 class="section-title">Sản Phẩm Nổi Bật</h2>
+        <div class="product-grid">
+            
+            <!-- Sản phẩm 1 -->
+            <div class="product-card">
+                <a href="san-pham/chi-tiet.html?id=1" title="Xem chi tiết">
+                    <img src="hinhanh/can-cau-tay-handing-thiet-sa.jpg" alt="Cần Câu Tay Handing Thiết Sa">
+                </a>
+                <h3 class="product-title"><a href="san-pham/chi-tiet.html?id=1">Cần Câu Tay Handing Thiết Sa 5H (Bản Săn Hàng)</a></h3>
+                <div class="product-price">930,000₫</div>
+                <button class="btn-buy" onclick="addToCart(1, 'Cần Câu Tay Handing Thiết Sa 5H', 930000, 'hinhanh/can-cau-tay-handing-thiet-sa.jpg')">Thêm vào giỏ</button>
+            </div>
+            
+            <!-- Sản phẩm 2 -->
+            <div class="product-card">
+                <a href="san-pham/chi-tiet.html?id=2" title="Xem chi tiết">
+                    <img src="hinhanh/may-cau-ngang-daiwa-tatula.jpg" alt="Máy Câu Ngang Daiwa Tatula">
+                </a>
+                <h3 class="product-title"><a href="san-pham/chi-tiet.html?id=2">Máy Câu Ngang Daiwa Tatula</a></h3>
+                <div class="product-price">1,450,000₫</div>
+                <button class="btn-buy" onclick="addToCart(2, 'Máy Câu Ngang Daiwa Tatula', 1450000, 'hinhanh/may-cau-ngang-daiwa-tatula.jpg')">Thêm vào giỏ</button>
+            </div>
+            
+            <!-- Sản phẩm 3 -->
+            <div class="product-card">
+                <a href="san-pham/chi-tiet.html?id=3" title="Xem chi tiết">
+                    <img src="hinhanh/moi-gia-minnow-sinking-10g.jpg" alt="Mồi Giả Minnow Sinking 10g">
+                </a>
+                <h3 class="product-title"><a href="san-pham/chi-tiet.html?id=3">Mồi Giả Minnow Sinking 10g</a></h3>
+                <div class="product-price">120,000₫</div>
+                <button class="btn-buy" onclick="addToCart(3, 'Mồi Giả Minnow Sinking 10g', 120000, 'hinhanh/moi-gia-minnow-sinking-10g.jpg')">Thêm vào giỏ</button>
+            </div>
+            
+            <!-- Sản phẩm 4 -->
+            <div class="product-card">
+                <a href="san-pham/chi-tiet.html?id=4" title="Xem chi tiết">
+                    <img src="hinhanh/phao-co-cau-dai-dau-ngu.jpg" alt="Phao Cỏ Câu Đài Cao Cấp">
+                </a>
+                <h3 class="product-title"><a href="san-pham/chi-tiet.html?id=4">Phao Cỏ Câu Đài Cao Cấp Đấu Ngư</a></h3>
+                <div class="product-price">105,000₫</div>
+                <button class="btn-buy" onclick="addToCart(4, 'Phao Cỏ Câu Đài Cao Cấp Đấu Ngư', 105000, 'hinhanh/phao-co-cau-dai-dau-ngu.jpg')">Thêm vào giỏ</button>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-col">
+            <h3>Về Chúng Tôi</h3>
+            <p><strong>Đức Nghĩa Fishing</strong> chuyên cung cấp các sản phẩm cần tay, cần lure, máy câu, mồi giả và phụ kiện câu cá chính hãng.</p>
+        </div>
+        <div class="footer-col">
+            <h3>Hỗ Trợ Khách Hàng</h3>
+            <ul>
+                <li><a href="#">Hướng dẫn mua hàng</a></li>
+                <li><a href="#">Chính sách bảo hành</a></li>
+                <li><a href="#">Chính sách đổi trả</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h3>Liên Hệ</h3>
+            <p><i class="fa-solid fa-location-dot"></i> Địa chỉ: Chợ Nâm N'Đir, Krông Nô, Đắk Nông</p>
+            <p><i class="fa-solid fa-phone"></i> Hotline: <a href="tel:0392344453">039 234 4453</a></p>
+        </div>
+    </footer>
+
+    <!-- Khu vực Modal Đăng nhập/Đăng ký -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal-box">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            
+            <!-- Form Đăng nhập -->
+            <div id="login-form">
+                <h3 class="modal-title">Đăng Nhập</h3>
+                <div class="form-group"><label>Tài khoản</label><input type="text" id="login-username" placeholder="Nhập tài khoản"></div>
+                <div class="form-group"><label>Mật khẩu</label><input type="password" id="login-password" placeholder="Nhập mật khẩu"></div>
+                <button class="submit-btn" onclick="handleLogin()">Đăng Nhập</button>
+                <div class="modal-footer"><a onclick="switchForm('register-form')">Đăng ký ngay</a></div>
+            </div>
+
+            <!-- Form Đăng ký -->
+            <div id="register-form" style="display: none;">
+                <h3 class="modal-title" style="color: #d9534f;">Đăng Ký Tài Khoản</h3>
+                <div class="form-group"><label>Tài khoản</label><input type="text" id="reg-username" placeholder="Viết liền không dấu"></div>
+                <div class="form-group"><label>Mật khẩu</label><input type="password" id="reg-password" placeholder="Nhập mật khẩu"></div>
+                <button class="submit-btn" onclick="handleRegister()" style="background-color: #0056b3;">Tạo Tài Khoản</button>
+                <div class="modal-footer"><a onclick="switchForm('login-form')">Đăng nhập</a></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nhúng file Javascript -->
+    <script src="script.js"></script>
+    <script>
+        function openModal(formId) { 
+            document.getElementById('auth-modal').style.display = 'flex'; 
+            switchForm(formId); 
+        }
+        function closeModal() { 
+            document.getElementById('auth-modal').style.display = 'none'; 
+        }
+        function switchForm(formId) {
+            document.getElementById('login-form').style.display = 'none'; 
+            document.getElementById('register-form').style.display = 'none';
+            document.getElementById(formId).style.display = 'block';
+        }
+        window.onclick = function(e) { 
+            if (e.target == document.getElementById('auth-modal')) closeModal(); 
+        }
+    </script>
+</body>
+</html>

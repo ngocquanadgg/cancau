@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết Quả Tìm Kiếm - Đức Nghĩa Fishing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .product-card a { text-decoration: none; color: inherit; display: block;}
+        .product-card a:hover h3 { color: #0056b3; }
+        .badge-new { position: absolute; top: 10px; left: 10px; background: #dc3545; color: white; padding: 4px 8px; font-size: 11px; font-weight: bold; border-radius: 4px; z-index: 10; }
+        .product-card { position: relative; }
+        .search-header { text-align: center; padding: 30px 20px; background: #f4f6f9; border-bottom: 1px solid #ddd; margin-bottom: 30px;}
+        .search-header h1 { color: #333; font-size: 24px;}
+        .search-header span { color: #d9534f; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">ĐỨC NGHĨA <span>FISHING</span></a>
+        <div class="header-center"><div class="search-bar"><input type="text" placeholder="Tìm kiếm..."><button>Tìm kiếm</button></div></div>
+        <div class="header-right"><div class="cart-contact"><a href="gio-hang.html" class="cart-btn"><span class="cart-text">GIỎ HÀNG</span><i class="fa-solid fa-cart-shopping cart-icon"></i><span class="cart-count">0</span></a></div></div>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="danh-muc/can-cau.html">Cần câu</a></li>
+            <li><a href="danh-muc/luoi-cau.html">Lưỡi câu</a></li>
+            <li><a href="danh-muc/moi-cau.html">Mồi câu</a></li>
+            <li><a href="danh-muc/day-cau.html">Dây câu</a></li>
+            <li><a href="danh-muc/phu-kien.html">Phụ kiện</a></li>
+        </ul>
+    </nav>
+
+    <div class="search-header">
+        <h1>Kết quả tìm kiếm cho từ khóa: <span id="tu-khoa-hien-thi">"..."</span></h1>
+        <p style="margin-top: 10px; color: #555;" id="so-luong-ket-qua">Đang quét kho hàng...</p>
+    </div>
+
+    <div class="container">
+        <div class="product-grid" id="khung-chua-san-pham">
+            <div style="width:100%; text-align:center; padding:30px;"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        async function thucHienTimKiem() {
+            const params = new URLSearchParams(window.location.search);
+            const tuKhoa = params.get('q'); 
+            
+            if(!tuKhoa) {
+                document.getElementById('tu-khoa-hien-thi').innerText = "Trống";
+                document.getElementById('khung-chua-san-pham').innerHTML = "<h3 style='width:100%; text-align:center; color:red;'>Vui lòng nhập từ khóa để tìm kiếm!</h3>";
+                return;
+            }
+
+            document.getElementById('tu-khoa-hien-thi').innerText = `"${tuKhoa}"`;
+
+            let tatCaSanPham = [];
+            const khoDuPhong = [
+                { id: 1, name: 'Cần Câu Tay Handing Thiết Sa 5H', price: 930000, image: 'hinhanh/can-cau-tay-handing-thiet-sa.jpg', category: 'Cần câu' },
+                { id: 2, name: 'Máy Câu Ngang Daiwa Tatula', price: 1450000, image: 'hinhanh/may-cau-ngang-daiwa-tatula.jpg', category: 'Máy câu' },
+                { id: 3, name: 'Mồi Giả Minnow Sinking 10g', price: 120000, image: 'hinhanh/moi-gia-minnow-sinking-10g.jpg', category: 'Mồi câu' },
+                { id: 4, name: 'Phao Cỏ Câu Đài Cao Cấp Đấu Ngư', price: 105000, image: 'hinhanh/phao-co-cau-dai-dau-ngu.jpg', category: 'Phụ kiện' }
+            ];
+
+            try {
+                const response = await fetch('http://localhost:5000/api/san-pham');
+                if(response.ok) {
+                    const hangMoi = await response.json();
+                    tatCaSanPham = [...hangMoi, ...khoDuPhong];
+                } else { tatCaSanPham = khoDuPhong; }
+            } catch (e) { tatCaSanPham = khoDuPhong; }
+
+            // BỘ LỌC TÌM KIẾM THẦN TỐC (Tìm không phân biệt chữ hoa chữ thường)
+            const tuKhoaVietThuong = tuKhoa.toLowerCase();
+            const ketQua = tatCaSanPham.filter(sp => {
+                let ten = sp.name ? sp.name.toLowerCase() : "";
+                let danhMuc = sp.category ? sp.category.toLowerCase() : "";
+                return ten.includes(tuKhoaVietThuong) || danhMuc.includes(tuKhoaVietThuong);
+            });
+
+            document.getElementById('so-luong-ket-qua').innerText = `Tìm thấy ${ketQua.length} sản phẩm phù hợp`;
+
+            const khungChua = document.getElementById('khung-chua-san-pham');
+            if(ketQua.length > 0) {
+                let html = '';
+                ketQua.reverse().forEach(sp => {
+                    let linkAnh = sp.image || 'https://via.placeholder.com/300x300';
+                    let nhanMoi = (sp.id > 100) ? `<span class="badge-new">HÀNG MỚI</span>` : '';
+                    html += `
+                    <div class="product-card">
+                        ${nhanMoi}
+                        <a href="san-pham/chi-tiet.html?id=${sp.id}"><img src="${linkAnh}" alt="${sp.name}"></a>
+                        <h3 class="product-title"><a href="san-pham/chi-tiet.html?id=${sp.id}">${sp.name}</a></h3>
+                        <div class="product-price">${sp.price.toLocaleString()}₫</div>
+                        <button class="btn-buy" onclick="addToCart('${sp.id}', '${sp.name}', ${sp.price}, '${linkAnh}')">Thêm vào giỏ</button>
+                    </div>`;
+                });
+                khungChua.innerHTML = html;
+            } else {
+                khungChua.innerHTML = `<div style="width:100%; text-align:center; padding: 50px;">
+                    <i class="fa-solid fa-box-open" style="font-size: 50px; color: #ccc; margin-bottom: 20px;"></i>
+                    <h3 style="color: #555;">Rất tiếc, không tìm thấy sản phẩm nào mang tên "${tuKhoa}"</h3>
+                    <p>Hãy thử tìm bằng từ khóa ngắn hơn (VD: "Máy", "Cần", "Mồi"...)</p>
+                </div>`;
+            }
+        }
+        window.addEventListener('DOMContentLoaded', thucHienTimKiem);
+    </script>
+</body>
+</html>

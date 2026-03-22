@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ Hàng - Đức Nghĩa Fishing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .cart-container { max-width: 1100px; margin: 40px auto; display: flex; gap: 30px; flex-wrap: wrap; padding: 0 20px;}
+        .cart-items { flex: 2; min-width: 350px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .cart-form { flex: 1; min-width: 300px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); height: fit-content; border-top: 5px solid #0056b3;}
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 15px 10px; text-align: left; border-bottom: 1px solid #eee; vertical-align: middle; }
+        th { background-color: #f8f9fa; color: #555; text-transform: uppercase; font-size: 14px;}
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px; color: #333;}
+        .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-size: 14px; outline: none;}
+        .form-group input:focus, .form-group textarea:focus { border-color: #0056b3; }
+        
+        .btn-chot-don { width: 100%; padding: 15px; background: linear-gradient(135deg, #d9534f, #c9302c); color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 18px; text-transform: uppercase; margin-top: 10px; transition: 0.3s; box-shadow: 0 4px 10px rgba(217, 83, 79, 0.3);}
+        .btn-chot-don:hover { background: #c9302c; transform: translateY(-2px); }
+        .tong-tien-box { font-size: 20px; display: flex; justify-content: space-between; margin-bottom: 20px; border-bottom: 2px dashed #ccc; padding-bottom: 15px;}
+        .so-tien { color: #d9534f; font-weight: bold; font-size: 24px;}
+        
+        /* Modal Đăng nhập */
+        .modal-overlay { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
+        .modal-box { background-color: #fff; padding: 30px; border-radius: 8px; width: 350px; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .close-btn { position: absolute; right: 15px; top: 10px; font-size: 24px; cursor: pointer; color: #777; }
+        .close-btn:hover { color: #d9534f; }
+        .modal-title { margin-bottom: 20px; color: #0056b3; text-align: center; text-transform: uppercase; font-size: 20px;}
+        .submit-btn { width: 100%; padding: 12px; background-color: #d9534f; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 16px; text-transform: uppercase; margin-top: 10px;}
+        .modal-footer { margin-top: 15px; font-size: 13px; text-align: center; color: #555;}
+        .modal-footer a { color: #0056b3; font-weight: bold; cursor: pointer; text-decoration: none;}
+        #auth-section { display: flex; align-items: center; gap: 5px; cursor: pointer; } #auth-section a { cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="logo">ĐỨC NGHĨA <span>FISHING</span></a>
+        <div class="header-center">
+            <div class="search-bar"><input type="text" placeholder="Tìm kiếm..."><button>Tìm kiếm</button></div>
+            <div class="auth-links" id="auth-section"><i class="fa-regular fa-user"></i> <a onclick="openModal('login-form')">Đăng nhập</a> / <a onclick="openModal('register-form')">Đăng ký</a></div>
+        </div>
+        <div class="header-right">
+            <div class="cart-contact">
+                <a href="gio-hang.html" class="cart-btn" style="color: #ffeb3b;"><span class="cart-text">GIỎ HÀNG</span><i class="fa-solid fa-cart-shopping cart-icon"></i><span class="cart-count">0</span></a>
+                <div class="hotline">Hotline: <a href="tel:0392344453"><span>039 234 4453</span></a></div>
+            </div>
+        </div>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="danh-muc/can-cau.html">Cần câu</a></li>
+            <li><a href="danh-muc/luoi-cau.html">Lưỡi câu</a></li>
+            <li><a href="danh-muc/moi-cau.html">Mồi câu</a></li>
+            <li><a href="danh-muc/day-cau.html">Dây câu</a></li>
+            <li><a href="danh-muc/phu-kien.html">Phụ kiện</a></li>
+        </ul>
+    </nav>
+
+    <div class="cart-container">
+        <!-- Cột trái: Danh sách hàng hóa khách đã chọn -->
+        <div class="cart-items">
+            <h2 style="color: #0056b3; margin-bottom: 15px; border-bottom: 2px solid #eee; padding-bottom: 10px;"><i class="fa-solid fa-cart-shopping"></i> Giỏ Hàng Của Bạn</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ảnh</th>
+                            <th>Sản Phẩm</th>
+                            <th>Đơn Giá</th>
+                            <th>Số Lượng</th>
+                            <th>Thành Tiền</th>
+                            <th>Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bang-gio-hang">
+                        <!-- Code JS sẽ tự động đổ hàng vào đây -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Cột phải: Form nhập thông tin chốt đơn -->
+        <div class="cart-form">
+            <div class="tong-tien-box">
+                <span>Tổng cộng:</span>
+                <span class="so-tien" id="tong-tien-hien-thi">0₫</span>
+            </div>
+            
+            <h3 style="color: #333; margin-bottom: 15px; font-size: 16px;">THÔNG TIN NHẬN HÀNG</h3>
+            <div class="form-group">
+                <label>Họ và Tên *</label>
+                <input type="text" id="kh-ten" placeholder="Ví dụ: Nguyễn Văn A">
+            </div>
+            <div class="form-group">
+                <label>Số điện thoại *</label>
+                <input type="text" id="kh-sdt" placeholder="Ví dụ: 0987654321">
+            </div>
+            <div class="form-group">
+                <label>Địa chỉ giao hàng *</label>
+                <textarea id="kh-diachi" rows="3" placeholder="Ghi rõ số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố..."></textarea>
+            </div>
+            <button class="btn-chot-don" onclick="chotDonHang()"><i class="fa-solid fa-paper-plane"></i> XÁC NHẬN ĐẶT HÀNG</button>
+            <p style="text-align: center; font-size: 13px; color: #777; margin-top: 15px;">Thanh toán khi nhận hàng (COD)</p>
+        </div>
+    </div>
+
+    <footer><div class="footer-col"><h3>Đức Nghĩa Fishing</h3><p>Chợ Nâm N'Đir, Krông Nô, Đắk Nông</p></div></footer>
+
+    <!-- Khung Modal -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal-box"><span class="close-btn" onclick="closeModal()">&times;</span>
+            <div id="login-form"><h3 class="modal-title">Đăng Nhập</h3><div class="form-group"><input type="text" id="login-username" placeholder="Tài khoản"></div><div class="form-group"><input type="password" id="login-password" placeholder="Mật khẩu"></div><button class="submit-btn" onclick="handleLogin()">Đăng Nhập</button><div class="modal-footer"><a onclick="switchForm('register-form')">Đăng ký ngay</a></div></div>
+            <div id="register-form" style="display: none;"><h3 class="modal-title" style="color: #d9534f;">Đăng Ký</h3><div class="form-group"><input type="text" id="reg-username" placeholder="Tài khoản"></div><div class="form-group"><input type="password" id="reg-password" placeholder="Mật khẩu"></div><button class="submit-btn" onclick="handleRegister()" style="background-color: #0056b3;">Đăng Ký</button><div class="modal-footer"><a onclick="switchForm('login-form')">Đăng nhập</a></div></div>
+        </div>
+    </div>
+
+    <!-- Đoạn mã xử lý giỏ hàng và Bắn đơn -->
+    <script src="script.js"></script>
+    <script>
+        function openModal(formId) { document.getElementById('auth-modal').style.display = 'flex'; switchForm(formId); }
+        function closeModal() { document.getElementById('auth-modal').style.display = 'none'; }
+        function switchForm(formId) { document.getElementById('login-form').style.display = 'none'; document.getElementById('register-form').style.display = 'none'; document.getElementById(formId).style.display = 'block'; }
+        window.onclick = function(e) { if (e.target == document.getElementById('auth-modal')) closeModal(); }
+
+        // ==========================================
+        // HỆ THỐNG HIỂN THỊ VÀ BẮN ĐƠN HÀNG
+        // ==========================================
+        let gioHangHienTai = JSON.parse(localStorage.getItem('cart')) || [];
+
+        function hienThiGioHang() {
+            const tbody = document.getElementById('bang-gio-hang');
+            const tongTienEl = document.getElementById('tong-tien-hien-thi');
+            const iconGioHang = document.querySelector('.cart-count');
+            
+            // Đếm tổng số lượng để hiện lên icon góc phải
+            let tongSoLuongIcon = 0;
+            gioHangHienTai.forEach(sp => tongSoLuongIcon += (sp.quantity || 1));
+            if(iconGioHang) iconGioHang.innerText = tongSoLuongIcon;
+
+            if (gioHangHienTai.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 30px; font-weight:bold; color: #d9534f;">Giỏ hàng đang trống! Vui lòng quay lại cửa hàng để chọn đồ nhé.</td></tr>';
+                tongTienEl.innerText = '0₫';
+                return;
+            }
+
+            let html = '';
+            let tongTienBang = 0;
+
+            gioHangHienTai.forEach((sp, viTri) => {
+                let soLuong = sp.quantity || 1;
+                let thanhTien = sp.price * soLuong;
+                tongTienBang += thanhTien;
+                let linkAnh = sp.image || 'https://via.placeholder.com/50';
+
+                html += `
+                    <tr>
+                        <td><img src="${linkAnh}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px; border: 1px solid #ddd;"></td>
+                        <td style="font-weight: bold; font-size: 14px; color: #0056b3;">${sp.name}</td>
+                        <td style="font-weight: bold;">${sp.price.toLocaleString()}₫</td>
+                        <td>
+                            <input type="number" value="${soLuong}" min="1" onchange="thayDoiSoLuong(${viTri}, this.value)" style="width: 60px; padding: 5px; text-align: center; border: 1px solid #ccc; border-radius: 4px;">
+                        </td>
+                        <td style="color: #d9534f; font-weight: bold;">${thanhTien.toLocaleString()}₫</td>
+                        <td><button onclick="xoaSanPham(${viTri})" style="background: #dc3545; color: white; border: none; padding: 6px 12px; border-radius: 3px; cursor: pointer; font-weight: bold;"><i class="fa-solid fa-trash"></i></button></td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+            tongTienEl.innerText = tongTienBang.toLocaleString() + '₫';
+        }
+
+        function thayDoiSoLuong(viTri, soLuongMoi) {
+            if(soLuongMoi < 1) soLuongMoi = 1;
+            gioHangHienTai[viTri].quantity = parseInt(soLuongMoi);
+            localStorage.setItem('cart', JSON.stringify(gioHangHienTai));
+            hienThiGioHang(); // Vẽ lại bảng
+        }
+
+        function xoaSanPham(viTri) {
+            gioHangHienTai.splice(viTri, 1);
+            localStorage.setItem('cart', JSON.stringify(gioHangHienTai));
+            hienThiGioHang(); // Vẽ lại bảng
+        }
+
+        // ROBOT BẮN ĐƠN VỀ MÁY CHỦ (ADMIN)
+        async function chotDonHang() {
+            if(gioHangHienTai.length === 0) {
+                alert("Giỏ hàng đang trống! Vui lòng chọn mua ít nhất 1 sản phẩm.");
+                return;
+            }
+
+            let ten = document.getElementById('kh-ten').value.trim();
+            let sdt = document.getElementById('kh-sdt').value.trim();
+            let diachi = document.getElementById('kh-diachi').value.trim();
+
+            if(!ten || !sdt || !diachi) {
+                alert("⚠️ Vui lòng điền đầy đủ: Họ Tên, Số điện thoại và Địa chỉ nhận hàng!");
+                return;
+            }
+
+            // Tính lại tổng tiền cho chắc chắn
+            let tongTienCuoiCung = 0;
+            gioHangHienTai.forEach(sp => {
+                tongTienCuoiCung += (sp.price * (sp.quantity || 1));
+            });
+
+            // Lấy tên tài khoản (nếu khách đã đăng nhập), nếu không thì ghi Khách Vãng Lai
+            let taiKhoan = localStorage.getItem('currentUser') || 'Khách vãng lai';
+
+            // Đóng gói thành kiện hàng theo đúng chuẩn máy chủ yêu cầu
+            const donHangMoi = {
+                khachHang: { name: ten, phone: sdt, address: diachi },
+                sanPham: gioHangHienTai,
+                tongTien: tongTienCuoiCung,
+                username: taiKhoan
+            };
+
+            try {
+                // Bắn đơn lên Máy chủ
+                const response = await fetch('http://localhost:5000/api/dat-hang', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(donHangMoi)
+                });
+
+                if(response.ok) {
+                    alert("🎉 ĐẶT HÀNG THÀNH CÔNG!\nCảm ơn bạn đã tin tưởng Đức Nghĩa Fishing. Chúng tôi sẽ gọi điện xác nhận trong thời gian sớm nhất!");
+                    
+                    // Xóa sạch giỏ hàng đi vì đã đặt xong
+                    localStorage.removeItem('cart');
+                    
+                    // Chuyển khách về trang chủ
+                    window.location.href = 'index.html';
+                } else {
+                    alert("❌ Lỗi: Máy chủ từ chối nhận đơn. Vui lòng thử lại sau!");
+                }
+            } catch (error) {
+                alert("❌ Lỗi mạng: Không kết nối được với Máy chủ. Hãy kiểm tra lại Két sắt (server.js) xem đã bật chưa nhé!");
+            }
+        }
+
+        // Chạy hàm hiển thị giỏ ngay khi vừa mở trang lên
+        window.addEventListener('DOMContentLoaded', hienThiGioHang);
+    </script>
+</body>
+</html>
